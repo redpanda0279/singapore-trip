@@ -111,7 +111,9 @@ const rides=r=>r.g.filter(l=>l[0]!=='w').map(l=>`<em style="--l:${LINES[l[0]][1]
 const move=x=>{const r=x.r;return`<div class="mw"><details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`, <b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}</div></details>${gic(DIR(x.prev,x.pl,isWalk(r)),`길찾기, ${x.pl.ko||x.pl.n}까지 구글 지도`,'길찾기')}</div>`};
 /* 날짜 제목: 줄바꿈과 하트 */
 const dayT=(t,br)=>esc(t).replace('\n',br).replace('♥',`<span class="ht">${ic('heart')}</span>`);
-const daysBar=()=>`<div class="days"><div>${Object.entries(DAYS).map(([d,x])=>`<button data-day="${d}" data-d="${d}" aria-pressed="${d==D}"><b>${d}</b>${x.n}</button>`).join('')}</div></div>`;
+let D0=4;
+/* 고른 날짜 칸이 이전 자리에서 미끄러져 온다 */
+const daysBar=()=>{const a=D0;D0=D;return`<div class="days"><div style="--a:${a-4};--b:${D-4}">${Object.entries(DAYS).map(([d,x])=>`<button data-day="${d}" data-d="${d}" aria-pressed="${d==D}"><b>${d}</b>${x.n}</button>`).join('')}</div></div>`};
 
 /* ---------- 일정 ---------- */
 const vPlan=()=>{const L=analyze(D),c=L.reduce((a,x)=>a+(x.r?.c||0),0);
@@ -141,7 +143,7 @@ const lRow=l=>`<li><h3>${l[1]}</h3><b>${l[0]}</b><p>${l[2]}</p></li>`;
 const corB=`<button class="cor" data-big="No coriander, please." data-ko="고수 빼주세요."><span><b>고수 빼주세요</b><span lang="en">No coriander, please.</span></span><span class="st">크게 보기</span></button>`;
 const tail=x=>`${x?'':corB}<div class="blk law"><h2>싱가포르 주의사항</h2><div class="pn"><ul>${LAW.slice(0,4).map(lRow).join('')}</ul><details class="a mor"><summary>${LAW.length-4}개 더 보기</summary><ul>${LAW.slice(4).map(lRow).join('')}</ul></details></div><p class="dim">첫 적발 기준, 2026.12.28 확인. 경찰 999, 구급차 995</p></div>`;
 const trip=(d,k,day,no,a,b,via)=>`<button class="bp" data-day="${d}"><span class="top"><b>${k}</b><span>${day}</span></span><span class="rt"><span class="ap"><b>${a[0]}</b><span>${a[1]} ${a[2]}</span></span><span class="ln">${ic('fly')}<small>${via}</small></span><span class="ap"><b>${b[0]}</b><span>${b[1]} ${b[2]}</span></span></span><span class="no">${no}</span></button>`;
-const days=()=>Object.entries(DAYS).map(([d,x])=>{const l=analyze(+d),a=l[0],z=l[l.length-1];return`<button data-day="${d}">${`<img src="c-${d}.webp" alt="" width="760" height="980" ${d>5?'loading="lazy"':''} decoding="async">`}<span class="in2"><small>1월 ${d}일 ${x.n}</small><strong>${dayT(x.t,'<br>')}</strong>${l.length?`<small>${hm(a.r?Math.floor(dep(a)/10)*10:a.s)} ~ ${hm(z.k==='fly'?z.s:z.e)}</small>`:''}</span></button>`}).join('');
+const days=()=>Object.entries(DAYS).map(([d,x])=>{const l=analyze(+d),a=l[0],z=l[l.length-1];return`<button data-day="${d}">${`<img src="c-${d}.webp" alt="" width="760" height="980" ${d>4?'loading="lazy"':''} decoding="async">`}<span class="in2"><small>1월 ${d}일 ${x.n}</small><strong>${dayT(x.t,'<br>')}</strong>${l.length?`<small>${hm(a.r?Math.floor(dep(a)/10)*10:a.s)} ~ ${hm(z.k==='fly'?z.s:z.e)}</small>`:''}</span></button>`}).join('');
 const uRow=x=>`<button ${x.st==='pick'?'data-pick':'data-stop'}="${esc(x.id)}"><span class="t">${x.d}일 ${hm(x.s)}</span><span>${esc(x.t)}</span><span class="${x.st==='pick'?'lk':'memo'}">${x.st==='pick'?'고르기':x.w[0]?esc(x.w[0]):memo(x)}</span></button>`;
 const vNow=()=>{const n=sgNow();if(!during(n)){const over=n.days<-4;if(over)return`<div class="cover"><img src="c-6.webp" alt=""><div><h2>싱가포르 연수</h2><p>2027년 1월 4일 ~ 8일</p></div></div><div class="blk"><h2>일정</h2><div class="dl">${days()}</div></div>`;
    const un=[4,5,6,7].flatMap(d=>analyze(d).filter(x=>x.st!=='ok'||x.w.length)),td=TODO.map((_,i)=>i).filter(i=>TODO[i]&&!isDone(i));
