@@ -68,9 +68,7 @@ const analyze=d=>{const L=day(d);let prev=d>4?place('hotel'):null,pe=null,n=0;re
   const out={...x,pl:p,prev,r,w,gap:pe===null||!r?null:x.s-r.m-pe,no:p?.ll?++n:0};if(p?.ll)prev=p;pe=Math.max(pe??0,x.e);return out})};
 const G=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q||p.n+' Singapore');
 const DIR=(a,b,walk)=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.q||b.n+' Singapore')}${a?'&origin='+encodeURIComponent(a.q||a.n):''}&travelmode=${walk?'walking':'transit'}`;
-/* 하루 동선을 구글 지도에서 한 번에. 같은 곳이 이어지면 한 번만, 들르는 곳은 9개까지 */
-const DAYG=d=>{const L=[];if(d>4)L.push(place('hotel'));analyze(d).forEach(x=>{if(x.pl?.ll&&L[L.length-1]?.id!==x.pl.id)L.push(x.pl)});const q=p=>encodeURIComponent(p.q||p.n+' Singapore');return L.length<2?'':`https://www.google.com/maps/dir/?api=1&origin=${q(L[0])}&destination=${q(L[L.length-1])}${L.length>2?`&waypoints=${L.slice(1,-1).slice(0,9).map(q).join('%7C')}`:''}&travelmode=driving`};
-const gic=(u,t)=>`<a class="gm" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}">${ic('go')}</a>`;
+const gic=(u,t,w)=>`<a class="gm${w?' w':''}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}">${w||ic('go')}</a>`;
 const ext=(u,t,c='')=>`<a class="b ${c}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const img=(k,c='')=>PHOTO[k]?`<img class="${c}" src="${c==='th'||c==='im'?PHOTO[k].f.replace('p-','t-'):PHOTO[k].f}" alt="" loading="lazy">`:'';
 
@@ -110,7 +108,7 @@ const legs=r=>r.g.length?`<div class="legs">${r.g.map(l=>l[0]==='w'?`<div class=
 const isWalk=r=>r.g.length&&r.g.every(l=>l[0]==='w');
 const by=r=>isWalk(r)?'걸어서':r.g.length?'지하철':'버스나 지하철';
 const rides=r=>r.g.filter(l=>l[0]!=='w').map(l=>`<em style="--l:${LINES[l[0]][1]}">${l[0]==='BUS'?'셔틀':l[0]}</em>`).join('');
-const move=x=>{const r=x.r;return`<div class="mw"><details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`, <b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}</div></details>${gic(DIR(x.prev,x.pl,isWalk(r)),`${x.pl.ko||x.pl.n} 가는 길, 구글 지도`)}</div>`};
+const move=x=>{const r=x.r;return`<div class="mw"><details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`, <b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}</div></details>${gic(DIR(x.prev,x.pl,isWalk(r)),`길찾기, ${x.pl.ko||x.pl.n}까지 구글 지도`,'길찾기')}</div>`};
 /* 날짜 제목: 줄바꿈과 하트 */
 const dayT=(t,br)=>esc(t).replace('\n',br).replace('♥',`<span class="ht">${ic('heart')}</span>`);
 const daysBar=()=>`<div class="days"><div>${Object.entries(DAYS).map(([d,x])=>`<button data-day="${d}" data-d="${d}" aria-pressed="${d==D}"><b>${d}</b>${x.n}</button>`).join('')}</div></div>`;
@@ -118,7 +116,6 @@ const daysBar=()=>`<div class="days"><div>${Object.entries(DAYS).map(([d,x])=>`<
 /* ---------- 일정 ---------- */
 const vPlan=()=>{const L=analyze(D),c=L.reduce((a,x)=>a+(x.r?.c||0),0);
   return daysBar()+`<div class="sum"><h2>${dayT(DAYS[D].t,', ')}</h2><p class="dim">1월 ${D}일 ${DAYS[D].n}요일, 교통비 S$${c.toFixed(1)}쯤</p>${wx?.d[dk(D)]?(w=>`<p class="wl">${wi(w[0])}${wn(w[0])} ${w[1]}° / ${w[2]}°${ok(w[3])?`, 비 올 확률 ${w[3]}%`:''}</p>`)(wx.d[dk(D)]):''}</div>`+
-  (DAYG(D)?`<div class="row" style="margin-bottom:14px">${ext(DAYG(D),ic('go')+'하루 동선 구글 지도')}</div>`:'')+
   L.map(x=>`${x.r?move(x):''}<button class="stop ${sel===x.id?'sel':''}" data-stop="${esc(x.id)}"><b class="tm">${hm(x.s)}</b><span class="nd">${x.no?`<span class="num">${x.no}</span>`:x.k==='fly'?`<span class="num">${ic('fly')}</span>`:''}</span><span class="bd"><h3>${esc(x.t)}</h3>${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?`<span class="dim">${esc(x.pl.ko||x.pl.n)}${x.st==='pick'?' (미정)':''}</span>`:''}${x.st!=='pick'?chip(x):''}${x.w.map(t=>`<span class="warn">${esc(t)}</span>`).join('')}</span>${x.pl&&thumb(x.pl)?img(thumb(x.pl),'th'):''}</button>${x.st==='pick'?`<div class="pk"><button data-pick="${esc(x.id)}">${x.k==='bar'?'술집':'식당'} 고르기</button></div>`:''}`).join('')+
   `<div class="row" style="margin-top:22px"><button data-act="add">일정 추가</button><button data-act="copyday">카톡용으로 복사</button></div>`};
 
@@ -217,7 +214,7 @@ const drawMap=force=>{if(!$('#mapw').offsetHeight)return;if(!M)initMap();if(!M)r
       r.g.forEach(l=>{if(l[0]==='w'||l[0]==='BUS')return;const g=legLine(l);if(!g)return;dash(at,g[0]);L.polyline(g,{color:'#fff',weight:8,opacity:.95}).addTo(layer);L.polyline(g,{color:LINES[l[0]][1],weight:4.5}).addTo(layer);at=g[g.length-1]});dash(at,x.pl.ll)});
     dots=cand?allPlaces().filter(p=>p.ll&&p.c!=='base'&&!Lx.some(x=>x.p===p.id)):[];
     pins=Lx.filter(x=>x.no);pins.forEach(x=>pts.push(x.pl.ll))}
-  const key=V+D+F.c;if((force||key!==fitKey)&&pts.length){let P=pts;if(V==='plan'&&D==4)P=pts;M.fitBounds(P,{paddingTopLeft:[40,34],paddingBottomRight:[40,innerWidth<900?66:44],maxZoom:16,animate:false});M.fitted=true}fitKey=key;drawDots();drawPins()};
+  const key=V+D+F.c;if((force||key!==fitKey)&&pts.length){let P=pts;if(V==='plan'&&D==4)P=pts;M.fitBounds(P,{paddingTopLeft:[40,34],paddingBottomRight:[40,innerWidth<900?92:44],maxZoom:16,animate:false});M.fitted=true}fitKey=key;drawDots();drawPins()};
 const drawPins=()=>{if(!pinL)return;pinL.clearLayers();const gs=[];pins.forEach(x=>{const c=M.latLngToLayerPoint(x.pl.ll),g=gs.find(g=>Math.hypot(g.c.x-c.x,g.c.y-c.y)<24);g?g.l.push(x):gs.push({c,l:[x]})});
   gs.forEach(g=>{const on=g.l.some(x=>x.id===sel),t=g.l.map(x=>x.no).join('·'),h=on?38:32,x=g.l.find(x=>x.id===sel)||g.l[0];L.marker(x.pl.ll,{zIndexOffset:on?900:500,icon:L.divIcon({className:'pin'+(on?' on':''),html:t,iconSize:[Math.max(h,15+t.length*8.5),h]}),title:g.l.map(x=>x.t).join(', ')}).on('click',()=>{const i=g.l.findIndex(x=>x.id===sel);sel=g.l[(i+1)%g.l.length].id;render();$(`[data-stop="${CSS.escape(sel)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})}).addTo(pinL)})};
 const drawDots=()=>{if(!M||!dotL)return;dotL.clearLayers();const z=M.getZoom(),gs=[];dots.forEach(p=>{const c=M.latLngToLayerPoint(p.ll),g=gs.find(g=>Math.hypot(g.c.x-c.x,g.c.y-c.y)<(z>=16.5?12:34));g?g.l.push(p):gs.push({c,l:[p]})});
