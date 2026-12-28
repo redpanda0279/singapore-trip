@@ -32,7 +32,7 @@ const draw=()=>{if(!W)return;if(gl&&state===2){gl.viewport(0,0,gc.width,gc.heigh
   if(state!==2&&flat.naturalWidth)g.drawImage(flat,cx-R*1.25,cy-R*1.25,R*2.5,R*2.5);
   const line=(L,n,c,w,d)=>{g.beginPath();let on=0;for(let i=0;i<n;i++){const p=pj(L[i]);if(!p[2]){on=0;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=1}g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.lineCap='round';g.stroke();g.setLineDash([])};
   if(prog<=0)return;const n=Math.max(2,Math.round(OUT.length*Math.min(1,prog)));if(prog>=1)line(BACK,BACK.length,'#ffffffb0',1.6,[1,6]);line(OUT,n,'#ffffff',3);
-  g.font='650 13px "Pretendard Variable",Pretendard,sans-serif';g.textBaseline='middle';
+  g.font='650 13px -apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,sans-serif';g.textBaseline='middle';
   [['PUS','부산',1,0],['DAD','다낭',-1,.5],['SIN','싱가포르',-1,1]].forEach(([k,t,s,at])=>{if(prog<at)return;const p=pj(x3(P[k]));if(!p[2])return;g.beginPath();g.arc(p[0],p[1],k==='DAD'?3.5:5.5,0,7);g.fillStyle='#fff';g.fill();if(k!=='DAD'){g.beginPath();g.arc(p[0],p[1],3,0,7);g.fillStyle='#0b63e5';g.fill()}
     g.fillStyle='#fff';g.shadowColor='#03102ecc';g.shadowBlur=5;g.textAlign=s>0?'left':'right';g.fillText(t,p[0]+s*11,p[1]);g.fillText(t,p[0]+s*11,p[1]);g.shadowBlur=0});
   if(prog<1){const a=pj(OUT[Math.max(0,n-3)]),b=pj(OUT[n-1]);g.save();g.translate(b[0],b[1]);g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2);g.scale(1.15,1.15);g.translate(-12,-12);g.fillStyle='#fff';g.fill(new Path2D('M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.500 2S10 2.670 10 3.500V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500l8 2.500z'));g.restore()}};
