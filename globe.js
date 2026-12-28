@@ -3,7 +3,8 @@ const Globe=(()=>{
 const el=document.createElement('div'),gc=document.createElement('canvas'),oc=document.createElement('canvas');el.className='gl';el.setAttribute('role','img');el.setAttribute('aria-label','부산에서 다낭을 거쳐 싱가포르로 가는 항로');el.append(gc,oc);
 const R0=Math.PI/180,HOME=[113,11],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const P={PUS:[128.94,35.18],DAD:[108.2,16.04],SIN:[103.99,1.36]};
-let gl,u,W=0,H=0,dpr=1,cx=0,cy=0,R=0,lon=HOME[0],lat=HOME[1],prog=1,state=0,raf=0,flat=null;
+let gl,u,W=0,H=0,dpr=1,cx=0,cy=0,R=0,lon=HOME[0],lat=HOME[1],prog=0,state=0,raf=0,late=0;
+const flat=new Image();flat.onload=()=>{el.classList.add('on');draw()};flat.src='globe.webp';
 const x3=([o,a])=>{o*=R0;a*=R0;return[Math.cos(a)*Math.sin(o),Math.sin(a),Math.cos(a)*Math.cos(o)]};
 const arc=(a,b,h)=>{const p=x3(a),q=x3(b),w=Math.acos(p[0]*q[0]+p[1]*q[1]+p[2]*q[2]),L=[];for(let i=0;i<=40;i++){const t=i/40,s=Math.sin((1-t)*w)/Math.sin(w),e=Math.sin(t*w)/Math.sin(w),k=1+h*Math.sin(Math.PI*t);L.push([0,1,2].map(j=>(p[j]*s+q[j]*e)*k))}return L};
 const OUT=[...arc(P.PUS,P.DAD,.1),...arc(P.DAD,P.SIN,.06)],BACK=arc(P.SIN,P.PUS,.24);
@@ -17,17 +18,18 @@ vec3 m=texture2D(t,vec2(fract(lo/6.2831853+.5),.5-la/3.1415927)).rgb;
 float l=dot(vec3(p,z),normalize(vec3(-.4,.55,.8)));m*=.5+.68*smoothstep(-.35,.95,l);
 float f=pow(1.-z,2.6);m=mix(m,vec3(.62,.84,1.),f*.8);
 gl_FragColor=mix(vec4(m,1.),bg,smoothstep(1.-e,1.+e,d));}`;
-const fail=()=>{gl=null;gc.style.display='none';if(flat)return;flat=new Image();flat.onload=()=>{el.classList.add('on');draw()};flat.src='globe.webp'};
-const init=()=>{state=1;try{gl=gc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return fail();
+/* 지구 사진을 못 쓰면 미리 그려둔 그림으로 */
+const fail=()=>{gl=null;state=1;gc.style.display='none';clearTimeout(late);if(!prog)route();else draw()};
+const init=()=>{state=1;late=setTimeout(()=>{if(state<2)route()},1400);try{gl=gc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return fail();
   const s=(t,x)=>{const o=gl.createShader(t);gl.shaderSource(o,x);gl.compileShader(o);return o},p=gl.createProgram();gl.attachShader(p,s(gl.VERTEX_SHADER,VS));gl.attachShader(p,s(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return fail();gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   u=n=>gl.getUniformLocation(p,n);u={c:u('c'),o:u('o'),r:u('r')};gc.addEventListener('webglcontextlost',fail);
-  const i=new Image();i.onerror=fail;i.onload=()=>{try{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);if(gl.getError())return fail();
-    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,...x));state=2;el.classList.add('on');intro()}catch{fail()}};i.src='earth.webp'}catch{fail()}};
+  const i=new Image();i.onerror=fail;i.onload=async()=>{try{const bm=await i.decode().then(()=>createImageBitmap(i));if(!gl)return;gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,bm);bm.close();if(gl.getError())return fail();
+    [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,...x));state=2;clearTimeout(late);el.classList.add('on');spin()}catch{fail()}};i.src='earth.webp'}catch{fail()}};
 const STARS=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;return Array.from({length:110},()=>[r(),r(),.35+r()*r()*1.1,.25+r()*.6])})();
 const draw=()=>{if(!W)return;if(gl&&state===2){gl.viewport(0,0,gc.width,gc.height);gl.uniform2f(u.c,cx*dpr,gc.height-cy*dpr);gl.uniform2f(u.o,lon*R0,lat*R0);gl.uniform1f(u.r,R*dpr);gl.drawArrays(gl.TRIANGLES,0,3)}
   const g=oc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);STARS.forEach(s=>{const x=s[0]*W,y=s[1]*H;if(Math.hypot(x-cx,y-cy)<R*1.05||y<96&&Math.abs(x-cx)<160)return;g.globalAlpha=s[3];g.fillStyle='#fff';g.beginPath();g.arc(x,y,s[2],0,7);g.fill()});g.globalAlpha=1;
-  if(flat?.complete&&!gl)g.drawImage(flat,cx-R*1.25,cy-R*1.25,R*2.5,R*2.5);
+  if(state!==2&&flat.naturalWidth)g.drawImage(flat,cx-R*1.25,cy-R*1.25,R*2.5,R*2.5);
   const line=(L,n,c,w,d)=>{g.beginPath();let on=0;for(let i=0;i<n;i++){const p=pj(L[i]);if(!p[2]){on=0;continue}on?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);on=1}g.strokeStyle=c;g.lineWidth=w;g.setLineDash(d||[]);g.lineCap='round';g.stroke();g.setLineDash([])};
   if(prog<=0)return;const n=Math.max(2,Math.round(OUT.length*Math.min(1,prog)));if(prog>=1)line(BACK,BACK.length,'#ffffffb0',1.6,[1,6]);line(OUT,n,'#ffffff',3);
   g.font='650 13px "Pretendard Variable",Pretendard,sans-serif';g.textBaseline='middle';
@@ -35,9 +37,11 @@ const draw=()=>{if(!W)return;if(gl&&state===2){gl.viewport(0,0,gc.width,gc.heigh
     g.fillStyle='#fff';g.shadowColor='#03102ecc';g.shadowBlur=5;g.textAlign=s>0?'left':'right';g.fillText(t,p[0]+s*11,p[1]);g.fillText(t,p[0]+s*11,p[1]);g.shadowBlur=0});
   if(prog<1){const a=pj(OUT[Math.max(0,n-3)]),b=pj(OUT[n-1]);g.save();g.translate(b[0],b[1]);g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/2);g.scale(1.15,1.15);g.translate(-12,-12);g.fillStyle='#fff';g.fill(new Path2D('M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.500 2S10 2.670 10 3.500V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500l8 2.500z'));g.restore()}};
 const run=(ms,f,end)=>{cancelAnimationFrame(raf);const t0=performance.now(),k=t=>{const x=Math.min(1,Math.max(0,(t-t0)/ms));f(x);draw();x<1?raf=requestAnimationFrame(k):end?.()};raf=requestAnimationFrame(k)};
-const ease=x=>1-Math.pow(1-x,4);
-const intro=()=>{if(still||intro.done){lon=HOME[0];lat=HOME[1];prog=1;return draw()}intro.done=1;prog=0;run(2100,x=>{const e=ease(x);lon=HOME[0]-150*(1-e);lat=HOME[1]+14*(1-e)},()=>run(1700,x=>{prog=x},()=>{prog=1;draw()}))};
-const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||w===W&&h===H)return;W=w;H=h;dpr=Math.min(devicePixelRatio||1,2.5);[gc,oc].forEach(c=>{c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)});const pc=w>=900||w>h*1.35;cx=pc?w*.66:w/2;R=pc?Math.min(h*.4,w*.27):Math.min(w*.455,h*.31);cy=pc?h*(w>=900?.5:.42):h*.44;draw()};
+const ease=x=>1-Math.pow(1-x,4),soft=x=>x<.5?4*x*x*x:1-Math.pow(2-2*x,3)/2;
+const route=()=>{if(still){prog=1;return draw()}run(1500,x=>{prog=x},()=>{prog=1;draw()})};
+/* 그림과 같은 자리에서 한 바퀴 돌고 멈춘다. 처음 한 번만 */
+const spin=()=>{const go=prog<=0;if(still){prog=1;return draw()}cancelAnimationFrame(raf);if(!go)prog=1;run(2300,x=>{lon=HOME[0]-360*(1-soft(x))},()=>{lon=HOME[0];go?route():draw()})};
+const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||w===W&&h===H)return;W=w;H=h;dpr=Math.min(devicePixelRatio||1,2);[gc,oc].forEach(c=>{c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)});const pc=w>=900||w>h*1.35;cx=pc?w*.66:w/2;R=pc?Math.min(h*.4,w*.27):Math.min(w*.455,h*.31);cy=pc?h*(w>=900?.5:.42):h*.44;draw()};
 new ResizeObserver(size).observe(el);
 let d=null,back=0;
 el.addEventListener('pointerdown',e=>{d=[e.clientX,lon];clearTimeout(back)});
