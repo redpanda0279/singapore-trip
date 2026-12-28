@@ -108,5 +108,7 @@ dialog{border:0;padding:0;background:var(--pp);color:var(--ink);width:100%;max-w
 .wk{padding:22px 10px}.wi{width:54px;height:54px}.wk b{font-size:28px}.wk i{font-size:17px}.wk small,.wk span{font-size:16px}.wl .wi{width:26px;height:26px}
 .dl{grid-auto-columns:1fr;gap:16px;overflow:visible;margin:0;padding:0}.dl button{height:350px}.two{display:grid;grid-template-columns:1fr 1.12fr;gap:0 24px}.home .law ul{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;padding:6px 26px}.cor{margin-top:52px;padding:24px 28px}
 .dl button:hover img{transform:scale(1.03)}.dl img{transition:transform .5s var(--sp)}.stop:hover,#pll .pl:hover{background:#fbfcff}dialog{margin:auto;border-radius:30px;transform:translateY(24px);opacity:0;transition:transform .3s var(--sp),opacity .2s,overlay .3s allow-discrete,display .3s allow-discrete}dialog[open]{opacity:1}@starting-style{dialog[open]{transform:translateY(24px);opacity:0}}#toast{bottom:28px}}
-@media(prefers-reduced-transparency:reduce){#tabs,#mapw .ctl button,.in2{background:#fff}.dd{background:#1c2f5c}}
+.mv .lvt{display:block;white-space:nowrap}p,li{text-wrap:pretty}#tabs:not(.dk){background:#ffffffe8}
+@media(prefers-reduced-transparency:reduce){#tabs:not(.dk),#mapw .ctl button,.in2{background:#fff}.dd{background:#1c2f5c}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+

@@ -108,7 +108,7 @@ const legs=r=>r.g.length?`<div class="legs">${r.g.map(l=>l[0]==='w'?`<div class=
 const isWalk=r=>r.g.length&&r.g.every(l=>l[0]==='w');
 const by=r=>isWalk(r)?'걸어서':r.g.length?'지하철':'버스나 지하철';
 const rides=r=>r.g.filter(l=>l[0]!=='w').map(l=>`<em style="--l:${LINES[l[0]][1]}">${l[0]==='BUS'?'셔틀':l[0]}</em>`).join('');
-const move=x=>{const r=x.r;return`<div class="mw"><details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`, <b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}</div></details>${gic(DIR(x.prev,x.pl,isWalk(r)),`길찾기, ${x.pl.ko||x.pl.n}까지 구글 지도`,'길찾기')}</div>`};
+const move=x=>{const r=x.r;return`<div class="mw"><details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`<span class="lvt"><b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}</span>`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}</div></details>${gic(DIR(x.prev,x.pl,isWalk(r)),`길찾기, ${x.pl.ko||x.pl.n}까지 구글 지도`,'길찾기')}</div>`};
 /* 날짜 제목: 줄바꿈과 하트 */
 const dayT=(t,br)=>esc(t).replace('\n',br).replace('♥',`<span class="ht">${ic('heart')}</span>`);
 let D0=4;
