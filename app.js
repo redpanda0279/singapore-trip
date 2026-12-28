@@ -106,11 +106,13 @@ const isWalk=r=>r.g.length&&r.g.every(l=>l[0]==='w');
 const by=r=>isWalk(r)?'걸어서':r.g.length?'지하철':'버스나 지하철';
 const rides=r=>r.g.filter(l=>l[0]!=='w').map(l=>`<em style="--l:${LINES[l[0]][1]}">${l[0]==='BUS'?'셔틀':l[0]}</em>`).join('');
 const move=x=>{const r=x.r;return`<details class="mv"><summary><span>${rides(r)}${r.g.filter(l=>l[0]!=='w').length>1?'':by(r)+' '}${r.m}분${x.gap===null||x.gap>=20||!isWalk(r)?`, <b>${hm(dep(x))} 출발</b>${early(x)>9?` (${early(x)}분 여유)`:''}`:''}</span></summary>${legs(r)}<div>${r.c?`<span class="dim">S$${r.c.toFixed(1)}</span> `:''}${ext(DIR(x.prev,x.pl,isWalk(r)),'구글 지도 길찾기')}</div></details>`};
+/* 날짜 제목: 줄바꿈과 하트 */
+const dayT=(t,br)=>esc(t).replace('\n',br).replace('♥',`<span class="ht">${ic('heart')}</span>`);
 const daysBar=()=>`<div class="days">${Object.entries(DAYS).map(([d,x])=>`<button data-day="${d}" data-d="${d}" aria-pressed="${d==D}"><b>${d}</b>${x.n}</button>`).join('')}</div>`;
 
 /* ---------- 일정 ---------- */
 const vPlan=()=>{const L=analyze(D),c=L.reduce((a,x)=>a+(x.r?.c||0),0);
-  return daysBar()+`<div class="sum"><h2>${esc(DAYS[D].t)}</h2><p class="dim">1월 ${D}일 ${DAYS[D].n}요일, 교통비 S$${c.toFixed(1)}쯤</p></div>`+
+  return daysBar()+`<div class="sum"><h2>${dayT(DAYS[D].t,', ')}</h2><p class="dim">1월 ${D}일 ${DAYS[D].n}요일, 교통비 S$${c.toFixed(1)}쯤</p></div>`+
   L.map(x=>`${x.r?move(x):''}<button class="stop ${sel===x.id?'sel':''} ${loc.done[x.id]?'done':''}" data-stop="${esc(x.id)}"><b class="tm">${hm(x.s)}</b><span class="nd">${x.no?`<span class="num">${x.no}</span>`:x.k==='fly'?`<span class="num">${ic('fly')}</span>`:''}</span><span class="bd"><h3>${esc(x.t)}</h3>${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?`<span class="dim">${esc(x.pl.ko||x.pl.n)}${x.st==='pick'?' (미정)':''}</span>`:''}${x.st!=='pick'?chip(x):''}${x.w.map(t=>`<span class="warn">${esc(t)}</span>`).join('')}</span>${x.pl&&thumb(x.pl)?img(thumb(x.pl),'th'):''}</button>${x.st==='pick'?`<div class="pk"><button data-pick="${esc(x.id)}">${x.k==='bar'?'술집':'식당'} 고르기</button></div>`:''}`).join('')+
   `<div class="row" style="margin-top:22px"><button data-act="add">일정 추가</button><button data-act="shift">시간 밀기</button><button data-act="copyday">카톡용으로 복사</button></div>`};
 
@@ -118,7 +120,7 @@ const vPlan=()=>{const L=analyze(D),c=L.reduce((a,x)=>a+(x.r?.c||0),0);
 const tail=()=>`<button class="cor" data-big="No coriander, please." data-ko="고수 빼주세요."><span><b lang="en">No coriander, please.</b>고수 빼주세요</span><span class="st">크게<br>보기</span></button>
    <div class="blk law"><h2>싱가포르 주의사항</h2><ul class="pn">${LAW.map(l=>`<li><b>${l[0]}</b><div><h3>${l[1]}</h3><p>${l[2]}</p></div></li>`).join('')}</ul><p class="dim">첫 적발 기준, 2026.12.28 확인. 경찰 999, 구급차 995</p></div>`;
 const fl=(k,v)=>`<span><small>${k}</small>${v}</span>`;
-const days=()=>Object.entries(DAYS).map(([d,x])=>{const l=analyze(+d),a=l[0],z=l[l.length-1];return`<button data-day="${d}"><span class="st"><b>${d}</b>${x.n}</span><span class="in2"><strong>${esc(x.t)}</strong>${l.length?`<span class="fs">${fl('시작',hm(a.r?Math.floor(dep(a)/10)*10:a.s))}${fl('끝',hm(z.k==='fly'?z.s:z.e))}${fl('일정',l.length+'개')}</span>`:''}</span>${img({4:'t4',5:'sultan',6:'merday',7:'biopolis'}[d],'tl')}</button>`}).join('');
+const days=()=>Object.entries(DAYS).map(([d,x])=>{const l=analyze(+d),a=l[0],z=l[l.length-1];return`<button data-day="${d}"><span class="st"><b>${d}</b>${x.n}</span><span class="in2"><strong>${dayT(x.t,'<br>')}</strong>${l.length?`<span class="fs">${fl('시작',hm(a.r?Math.floor(dep(a)/10)*10:a.s))}${fl('끝',hm(z.k==='fly'?z.s:z.e))}${fl('일정',l.length+'개')}</span>`:''}</span>${img({4:'t4',5:'sultan',6:'merday',7:'biopolis'}[d],'tl')}</button>`}).join('');
 const vNow=()=>{const n=sgNow();if(!during(n)){const over=n.days<-4;if(over)return`<div class="cover">${img('day')}<div><h2>싱가포르 연수</h2><p>2027년 1월 4일 ~ 8일</p></div></div><div class="blk"><h2>정산</h2><div><button class="pri" data-tab="money">가계부</button></div></div><div class="blk"><h2>일정</h2><div class="dl">${days()}</div></div>`;
    const un=[4,5,6,7].flatMap(d=>analyze(d).filter(x=>x.st!=='ok'||x.w.length)),td=TODO.map((_,i)=>i).filter(i=>TODO[i]&&!isDone(i)).slice(0,innerWidth>=900?20:6);
    const air=(c,t)=>`<span class="ap"><b>${c}</b>${t}</span>`;
@@ -234,7 +236,7 @@ const sheetShift=()=>open('시간 밀기',`<form id="fs2" class="stack"><p class
 /* ---------- 동작 ---------- */
 const clean=x=>{const {pl,prev,r,w,gap,no,id,u,...y}=x;return y};
 const shift=(d,from,m,skip)=>day(d).filter(x=>x.s>=from&&x.id!==skip&&!fixed(x)&&x.s+m>=0&&x.e+m<1500).map(x=>['stops',x.id,{...clean(x),s:x.s+m,e:x.e+m}]);
-const dayTxt=d=>`1월 ${d}일 ${DAYS[d].n}요일, ${DAYS[d].t}\n`+analyze(d).map(x=>`- ${hm(x.s)}~${hm(x.e)} ${x.t}${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?` (${x.pl.ko||x.pl.n}${x.st==='pick'?', 미정':''})`:''}`).join('\n');
+const dayTxt=d=>`1월 ${d}일 ${DAYS[d].n}요일, ${DAYS[d].t.replace('\n',', ')}\n`+analyze(d).map(x=>`- ${hm(x.s)}~${hm(x.e)} ${x.t}${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?` (${x.pl.ko||x.pl.n}${x.st==='pick'?', 미정':''})`:''}`).join('\n');
 const pack=()=>JSON.stringify({v:1,S});
 const codeOut=()=>btoa(String.fromCharCode(...new TextEncoder().encode(pack())));
 const merge=(x,dry)=>{if(x?.v!==1||!x.S)throw 0;let n=0;COLLS.forEach(c=>Object.entries(x.S[c]||{}).forEach(([id,v])=>{if(!/^[\w.-]{1,80}$/.test(id)||id==='__proto__'||!v||typeof v!=='object')return;if(c==='stops'&&!v.gone&&!v.del&&![4,5,6,7].includes(+v.d))return;if(!S[c][id]||(v.u||0)>(S[c][id].u||0)){n++;if(!dry){S[c][id]=v;push(c,id)}}}));if(!dry)save();return n};
