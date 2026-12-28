@@ -33,3 +33,5 @@ python3 -m http.server 8000
 ## 출처
 
 사진은 Wikimedia Commons의 공개 라이선스 사진이다. 사진마다 찍은 사람과 라이선스가 `data.js`의 `PHOTO`와 페이지의 준비 > 사진 출처에 있다. 지도 © OpenStreetMap 기여자. MRT 노선은 cheeaun/sgraildata, LTA.
+
+지구 사진 NASA Blue Marble, 날씨 Open-Meteo (CC BY 4.0)
