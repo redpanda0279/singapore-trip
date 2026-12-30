@@ -37,20 +37,22 @@ const connect=async()=>{const C=window.claude;syncUI();if(!C?.use)return;
 /* ---------- 데이터 읽기 ---------- */
 const base={};
 BASE.forEach(b=>{const [id,d,s,e,t,p,rt,st,n,k,a]=b;base[id]={id,d,s:mins(s),e:mins(e),t,p,st,n,k,a}});
-const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',nov:'sq2',mbs2:'mbs',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4'})[k]||k}));
+const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',nov:'sq2',mbs2:'mbs',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4',nkf2:'nkf',ncid2:'ncid',mbs3:'mbs'})[k]||k}));
 /* 다른 사람이 저장했거나 코드로 받은 값은 형식을 맞춘 뒤에만 쓴다 */
 const num=(v,a,b,f)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:f,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const cleanPlace=x=>({n:str(x.n,50)||'이름 없는 곳',c:CATS[x.c]?x.c:'see',a:AREAS[x.a]?x.a:'etc',d:str(x.d,300),q:str(x.q,80),url:str(x.url,600),...(Array.isArray(x.ll)&&num(x.ll[0],1.1,1.6)&&num(x.ll[1],103.5,104.2)?{ll:[+x.ll[0],+x.ll[1]]}:{})});
 const cleanStop=x=>({d:num(x.d,4,7,4)|0,s:num(x.s,0,2000,720)|0,e:num(x.e,0,2000,780)|0,t:str(x.t,60)||'일정',p:str(x.p,80)||null,n:str(x.n,600),st:['ok','wait','book','pick'].includes(x.st)?x.st:'ok',k:str(x.k,8)||'see',a:AREAS[x.a]?x.a:undefined});
 const place=k=>{if(!k)return null;if(Object.hasOwn(PLACES,k))return{id:k,...PLACES[k]};const x=Object.hasOwn(S.places,k)?S.places[k]:null;return x&&!x.gone&&!x.del?{id:k,...cleanPlace(x)}:null};
 const allPlaces=()=>[...Object.keys(PLACES),...Object.keys(S.places)].map(place).filter(Boolean);
-const item=id=>{const b=base[id],o=S.stops[id];if(o&&!o.gone){return o.del?null:{...cleanStop({...b,...o}),id}}return b||null};
+const item=id=>{const b=base[id],o=S.stops[id];if(o&&!o.gone){if(b&&!o.del&&REV.ids.includes(id)&&(o.u||0)<REV.at)return b.st==='pick'&&place(o.p)?{...b,p:o.p,st:cleanStop({...b,...o}).st}:b;return o.del?null:{...cleanStop({...b,...o}),id}}return b||null};
 const items=()=>[...new Set([...Object.keys(base),...Object.keys(S.stops)])].map(item).filter(Boolean);
 const day=d=>items().filter(x=>x.d==d).sort((a,b)=>a.s-b.s||a.e-b.e);
 const votes=k=>Object.values(S.votes).filter(v=>v?.p?.[k]).length,mine=k=>!!S.votes[me]?.p?.[k];
 const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 const fare=km=>[[3.2,1.4],[4.2,1.5],[5.2,1.6],[6.2,1.7],[7.2,1.8],[10.2,2],[15.2,2.2],[20.2,2.4]].find(x=>km<=x[0])?.[1]||2.5;
 const route=(a,b)=>{if(!a||!b||a.id===b.id)return null;const r=RT.find(x=>x.from===a.id&&x.to===b.id);if(r)return r;if(!a.ll||!b.ll)return null;
+  /* 호텔 바로 옆에서 나설 때는 호텔 기준 지하철 길을 쓴다 */
+  if(a.id!=='hotel'&&hav(a.ll,PLACES.hotel.ll)<200){const h=RT.find(x=>x.from==='hotel'&&x.to===b.id&&x.c);if(h)return h}
   const m=hav(a.ll,b.ll)*1.3;if(m<1600)return{est:1,m:Math.max(2,Math.round(m/75)),c:0,g:[['w',Math.max(2,Math.round(m/75)),'구글 지도 참고']]};
   return{est:1,m:Math.round(14+m/1000*2.4),c:fare(m/1000),g:[]}};
 const hoursOf=(p,wd)=>{if(!p?.h)return undefined;const o=p.h[1];return o&&wd in o?o[wd]:p.h[0]};
@@ -60,7 +62,7 @@ const openAt=(p,d,s,e)=>{const h=hoursOf(p,wdOf(d));if(h===undefined)return{k:'?
   const sp=spans(h),f=sp.find(([a,b])=>s>=a&&s<b);const ht=h.split(',').map(x=>x.replace(/(\d\d)(\d\d)-(\d\d)(\d\d)/,(_,a,b,c,z)=>`${a}:${b}~${c>24?'다음 날 '+pad(c-24):c}:${z}`)).join(', ');
   if(!f){const n=sp.find(([a])=>a>s);return{k:'closed',t:n?`${hm(n[0])}부터`:'이 시간엔 닫음',ht}}
   if(e>f[1])return{k:'part',t:`${hm(f[1])}까지`,ht};return{k:'open',t:'영업 중',ht}};
-const fixed=x=>x.k==='fly'||x.k==='work'&&x.st!=='pick'&&['s505','s702','s704'].includes(x.id)||x.id==='s604'||x.st==='book';
+const fixed=x=>x.k==='fly'||x.k==='work'&&x.st!=='pick'&&['s505','s610','s702','s704'].includes(x.id)||x.id==='s604'||x.st==='book';
 const early=x=>Object.hasOwn(EARLY,x.id)?EARLY[x.id]:0,dep=x=>x.r?Math.floor((x.s-x.r.m-early(x))/5)*5:x.s;
 const analyze=d=>{const L=day(d);let prev=d>4?place('hotel'):null,pe=null,n=0;return L.map(x=>{const p=place(x.p),r=route(prev,p),w=[];
   if(p&&['food','cafe','bar','see','shop'].includes(p.c)){const o=openAt(p,d,x.s,x.e);if(o.k==='closed'||o.k==='part')w.push(`${p.ko||p.n} ${o.t}`)}
@@ -118,7 +120,7 @@ const daysBar=()=>{const a=D0;D0=D;return`<div class="days"><div style="--a:${a-
 /* ---------- 일정 ---------- */
 const vPlan=()=>{const L=analyze(D),c=L.reduce((a,x)=>a+(x.r?.c||0),0);
   return daysBar()+`<div class="sum"><h2>${dayT(DAYS[D].t,', ')}</h2><p class="dim">1월 ${D}일 ${DAYS[D].n}요일, 교통비 S$${c.toFixed(1)}쯤</p>${wx?.d[dk(D)]?(w=>`<p class="wl">${wi(w[0])}${wn(w[0])} ${w[1]}° / ${w[2]}°${ok(w[3])?`, 비 올 확률 ${w[3]}%`:''}</p>`)(wx.d[dk(D)]):''}</div>`+
-  L.map(x=>`${x.r?move(x):''}<button class="stop ${sel===x.id?'sel':''}" data-stop="${esc(x.id)}"><b class="tm">${hm(x.s)}</b><span class="nd">${x.no?`<span class="num">${x.no}</span>`:x.k==='fly'?`<span class="num">${ic('fly')}</span>`:''}</span><span class="bd"><h3>${esc(x.t)}</h3>${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?`<span class="dim">${esc(x.pl.ko||x.pl.n)}${x.st==='pick'?' (미정)':''}</span>`:''}${x.st!=='pick'?chip(x):''}${x.w.map(t=>`<span class="warn">${esc(t)}</span>`).join('')}</span>${x.pl&&thumb(x.pl)?img(thumb(x.pl),'th'):''}</button>${x.st==='pick'?`<div class="pk"><button data-pick="${esc(x.id)}">${x.k==='bar'?'술집':'식당'} 고르기</button></div>`:''}`).join('')+
+  L.map(x=>`${x.r?move(x):''}<button class="stop ${sel===x.id?'sel':''}" data-stop="${esc(x.id)}"><b class="tm">${hm(x.s)}</b><span class="nd">${x.no?`<span class="num">${x.no}</span>`:x.k==='fly'?`<span class="num">${ic('fly')}</span>`:''}</span><span class="bd"><h3>${esc(x.t)}</h3>${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?`<span class="dim">${esc(x.pl.ko||x.pl.n)}${x.st==='pick'?' (미정)':''}</span>`:''}${x.k==='work'&&x.n?`<span class="dim">${esc(x.n.split('. ')[0])}</span>`:''}${x.st!=='pick'?chip(x):''}${x.w.map(t=>`<span class="warn">${esc(t)}</span>`).join('')}</span>${x.pl&&thumb(x.pl)?img(thumb(x.pl),'th'):''}</button>${x.st==='pick'?`<div class="pk"><button data-pick="${esc(x.id)}">${x.k==='bar'?'술집':'식당'} 고르기</button></div>`:''}`).join('')+
   `<div class="row" style="margin-top:22px"><button data-act="add">일정 추가</button><button data-act="copyday">카톡용으로 복사</button></div>`};
 
 /* ---------- 날씨: Open-Meteo. claude.ai 안에서는 외부 연결이 막혀 평년값만 ---------- */
@@ -146,7 +148,7 @@ const trip=(d,k,day,no,a,b,via)=>`<button class="bp" data-day="${d}"><span class
 const days=()=>Object.entries(DAYS).map(([d,x])=>{const l=analyze(+d),a=l[0],z=l[l.length-1];return`<button data-day="${d}">${`<img src="c-${d}.webp" alt="" width="760" height="980" ${d>4?'loading="lazy"':''} decoding="async">`}<span class="in2"><small>1월 ${d}일 ${x.n}</small><strong>${dayT(x.t,'<br>')}</strong>${l.length?`<small>${hm(a.r?Math.floor(dep(a)/10)*10:a.s)} ~ ${hm(z.k==='fly'?z.s:z.e)}</small>`:''}</span></button>`}).join('');
 const uRow=x=>`<button ${x.st==='pick'?'data-pick':'data-stop'}="${esc(x.id)}"><span class="t">${x.d}일 ${hm(x.s)}</span><span>${esc(x.t)}</span><span class="${x.st==='pick'?'lk':'memo'}">${x.st==='pick'?'고르기':x.w[0]?esc(x.w[0]):memo(x)}</span></button>`;
 const vNow=()=>{const n=sgNow();if(!during(n)){const over=n.days<-4;if(over)return`<div class="cover"><img src="c-6.webp" alt=""><div><h2>싱가포르 연수</h2><p>2027년 1월 4일 ~ 8일</p></div></div><div class="blk"><h2>일정</h2><div class="dl">${days()}</div></div>`;
-   const un=[4,5,6,7].flatMap(d=>analyze(d).filter(x=>x.st!=='ok'||x.w.length)),td=TODO.map((_,i)=>i).filter(i=>TODO[i]&&!isDone(i));
+   const un=[4,5,6,7].flatMap(d=>analyze(d).filter(x=>x.st!=='ok'||x.w.length)).sort((a,b)=>(a.st==='pick')-(b.st==='pick')),td=TODO.map((_,i)=>i).filter(i=>TODO[i]&&!isDone(i)).sort((a,b)=>SHARED.includes(b)-SHARED.includes(a));
    const c=wcur();
    return`<div class="sky"><div id="gslot"></div><header><h2>싱가포르 연수</h2><p>1월 4일 월요일 ~ 8일 금요일</p></header>
     <div class="dd"><b>${n.days?`D-${n.days}`:'D-DAY'}</b><div><span><small>싱가포르</small><strong>${hm(n.m)}</strong></span><span><small>${c?wn(c[0]):'1월 평균'}</small><strong>${c?`${c[1]}°`:'24~31°'}</strong></span></div></div></div>
@@ -240,7 +242,7 @@ const sheetStop=id=>{const it=item(id);if(!it)return;const x=analyze(it.d).find(
   open(esc(x.t),`${pic(p)}<div class="row"><b>${x.d}일 ${hm(x.s)}~${hm(x.e)}</b><span class="dim">${dur(x.e-x.s)}</span>${x.st==='pick'?'':chip(x)}</div>${x.w.map(t=>`<p class="warn">${esc(t)}</p>`).join('')}${x.n?`<p>${esc(x.n)}</p>`:''}
    ${p?`<div class="stack">${(p.ko||p.n)===x.t||p.n===x.t?'':`<h3>${nm(p)}</h3>`}<p>${esc(p.d||'')}</p>${p.tip?`<p class="dim">${esc(p.tip)}</p>`:''}${kv([['영업',o.ht?`${o.ht}<br><span class="dim">${o.t}</span>`:o.k==='closed'?o.t:''],['평점',p.r],['1인',bits([p.pr,krw(p.pr)])]])}</div>${order(p)}`:''}
    ${x.st==='pick'||['food','bar'].includes(x.k)&&!fixed(x)?`<button class="${x.st==='pick'?'pri':''}" data-pick="${esc(id)}">${x.st==='pick'?'식당 고르기':'다른 식당'}</button>`:''}
-   ${x.r?`<div><h3>${esc(x.prev.n)}에서 가는 길</h3><p class="dim" style="margin-bottom:6px">${by(x.r)} ${x.r.m}분${x.r.c?`, S$${x.r.c.toFixed(1)}`:''}, ${hm(dep(x))} 출발${early(x)>9?`, ${early(x)}분 여유`:''}</p>${legs(x.r)}</div>`:''}
+   ${x.r?`<div><h3>${esc(x.prev.ko||x.prev.n)}에서 가는 길</h3><p class="dim" style="margin-bottom:6px">${by(x.r)} ${x.r.m}분${x.r.c?`, S$${x.r.c.toFixed(1)}`:''}, ${hm(dep(x))} 출발${early(x)>9?`, ${early(x)}분 여유`:''}</p>${legs(x.r)}</div>`:''}
    <div class="row">${p&&['base','see'].includes(p.c)?ext(G(p),'구글 지도'):''}${tel(p)}</div>`,x.d,`${p?ext(DIR(null,p,x.r&&isWalk(x.r)),'길찾기','pri'):''}<button data-edit="${esc(id)}">고치기</button>`)};
 const plOpts=v=>`<option value="">장소 없음</option>${Object.entries(CATS).map(([c,n])=>`<optgroup label="${n}">${allPlaces().filter(p=>p.c===c).map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''}>${esc(p.n)}</option>`).join('')}</optgroup>`).join('')}`;
 const sheetEdit=(id,pre)=>{const x=id?item(id):{d:D,s:pre?.s??720,e:pre?.e??780,t:pre?.t||'',p:pre?.p||'',n:'',st:'ok',k:pre?.k||'see'};const late=x.s>=1440;
@@ -260,7 +262,7 @@ const sheetPick=id=>{const it=item(id),A=analyze(it.d),i=A.findIndex(a=>a.id===i
 /* ---------- 동작 ---------- */
 const clean=x=>{const {pl,prev,r,w,gap,no,id,u,...y}=x;return y};
 const shift=(d,from,m,skip)=>day(d).filter(x=>x.s>=from&&x.id!==skip&&!fixed(x)&&x.s+m>=0&&x.e+m<1500).map(x=>['stops',x.id,{...clean(x),s:x.s+m,e:x.e+m}]);
-const dayTxt=d=>`1월 ${d}일 ${DAYS[d].n}요일, ${DAYS[d].t.replace('\n',', ')}\n`+analyze(d).map(x=>`- ${hm(x.s)}~${hm(x.e)} ${x.t}${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?` (${x.pl.ko||x.pl.n}${x.st==='pick'?', 미정':''})`:''}`).join('\n');
+const dayTxt=d=>`1월 ${d}일 ${DAYS[d].n}요일, ${DAYS[d].t.replace('\n',', ')}\n`+analyze(d).map(x=>`- ${hm(x.s)}~${hm(x.e)} ${x.t}${x.pl&&x.pl.n!==x.t&&x.pl.id!=='hotel'?` (${x.pl.ko||x.pl.n}${x.st==='pick'?', 미정':''})`:''}${x.st==='wait'?` - ${memo(x)}`:''}`).join('\n');
 const pack=()=>JSON.stringify({v:1,S:Object.fromEntries(COLLS.map(c=>[c,S[c]]))});
 const merge=(x,dry)=>{if(x?.v!==1||!x.S)throw 0;let n=0;COLLS.forEach(c=>Object.entries(x.S[c]||{}).forEach(([id,v])=>{if(!/^[\w.-]{1,80}$/.test(id)||id==='__proto__'||!v||typeof v!=='object')return;if(c==='stops'&&!v.gone&&!v.del&&![4,5,6,7].includes(+v.d))return;if(!S[c][id]||(v.u||0)>(S[c][id].u||0)){n++;if(!dry){S[c][id]=v;push(c,id)}}}));if(!dry)save();return n};
 const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
