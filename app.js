@@ -37,14 +37,14 @@ const connect=async()=>{const C=window.claude;syncUI();if(!C?.use)return;
 /* ---------- 데이터 읽기 ---------- */
 const base={};
 BASE.forEach(b=>{const [id,d,s,e,t,p,rt,st,n,k,a]=b;base[id]={id,d,s:mins(s),e:mins(e),t,p,st,n,k,a}});
-const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',nov:'sq2',mbs2:'mbs',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4',nkf2:'nkf',ncid2:'ncid',mbs3:'mbs'})[k]||k}));
+const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4'})[k]||k}));
 /* 다른 사람이 저장했거나 코드로 받은 값은 형식을 맞춘 뒤에만 쓴다 */
 const num=(v,a,b,f)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:f,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const cleanPlace=x=>({n:str(x.n,50)||'이름 없는 곳',c:CATS[x.c]?x.c:'see',a:AREAS[x.a]?x.a:'etc',d:str(x.d,300),q:str(x.q,80),url:str(x.url,600),...(Array.isArray(x.ll)&&num(x.ll[0],1.1,1.6)&&num(x.ll[1],103.5,104.2)?{ll:[+x.ll[0],+x.ll[1]]}:{})});
 const cleanStop=x=>({d:num(x.d,4,7,4)|0,s:num(x.s,0,2000,720)|0,e:num(x.e,0,2000,780)|0,t:str(x.t,60)||'일정',p:str(x.p,80)||null,n:str(x.n,600),st:['ok','wait','book','pick'].includes(x.st)?x.st:'ok',k:str(x.k,8)||'see',a:AREAS[x.a]?x.a:undefined});
 const place=k=>{if(!k)return null;if(Object.hasOwn(PLACES,k))return{id:k,...PLACES[k]};const x=Object.hasOwn(S.places,k)?S.places[k]:null;return x&&!x.gone&&!x.del?{id:k,...cleanPlace(x)}:null};
 const allPlaces=()=>[...Object.keys(PLACES),...Object.keys(S.places)].map(place).filter(Boolean);
-const item=id=>{const b=base[id],o=S.stops[id];if(o&&!o.gone){if(b&&!o.del&&REV.ids.includes(id)&&(o.u||0)<REV.at)return b.st==='pick'&&place(o.p)?{...b,p:o.p,st:cleanStop({...b,...o}).st}:b;return o.del?null:{...cleanStop({...b,...o}),id}}return b||null};
+const item=id=>{if(REV.out.includes(id))return null;const b=base[id],o=S.stops[id];if(o&&!o.gone){if(b&&!o.del&&(o.u||0)<(REV.at[id]||0))return b;return o.del?null:{...cleanStop({...b,...o}),id}}return b||null};
 const items=()=>[...new Set([...Object.keys(base),...Object.keys(S.stops)])].map(item).filter(Boolean);
 const day=d=>items().filter(x=>x.d==d).sort((a,b)=>a.s-b.s||a.e-b.e);
 const votes=k=>Object.values(S.votes).filter(v=>v?.p?.[k]).length,mine=k=>!!S.votes[me]?.p?.[k];
@@ -62,7 +62,7 @@ const openAt=(p,d,s,e)=>{const h=hoursOf(p,wdOf(d));if(h===undefined)return{k:'?
   const sp=spans(h),f=sp.find(([a,b])=>s>=a&&s<b);const ht=h.split(',').map(x=>x.replace(/(\d\d)(\d\d)-(\d\d)(\d\d)/,(_,a,b,c,z)=>`${a}:${b}~${c>24?'다음 날 '+pad(c-24):c}:${z}`)).join(', ');
   if(!f){const n=sp.find(([a])=>a>s);return{k:'closed',t:n?`${hm(n[0])}부터`:'이 시간엔 닫음',ht}}
   if(e>f[1])return{k:'part',t:`${hm(f[1])}까지`,ht};return{k:'open',t:'영업 중',ht}};
-const fixed=x=>x.k==='fly'||x.k==='work'&&x.st!=='pick'&&['s505','s610','s702','s704'].includes(x.id)||x.id==='s604'||x.st==='book';
+const fixed=x=>x.k==='fly'||x.k==='work'&&x.st!=='pick'&&['s505','s610','s702','s704'].includes(x.id)||x.st==='book';
 const early=x=>Object.hasOwn(EARLY,x.id)?EARLY[x.id]:0,dep=x=>x.r?Math.floor((x.s-x.r.m-early(x))/5)*5:x.s;
 const analyze=d=>{const L=day(d);let prev=d>4?place('hotel'):null,pe=null,n=0;return L.map(x=>{const p=place(x.p),r=route(prev,p),w=[];
   if(p&&['food','cafe','bar','see','shop'].includes(p.c)){const o=openAt(p,d,x.s,x.e);if(o.k==='closed'||o.k==='part')w.push(`${p.ko||p.n} ${o.t}`)}
@@ -256,7 +256,7 @@ const sheetPlace=id=>{const p=place(id);if(!p)return;const v=votes(id),h=PLACES.
 const sheetPut=id=>{const p=place(id),kinds=p.c==='bar'?['bar']:p.c==='food'||p.c==='cafe'?['food']:[],sl=[4,5,6,7].flatMap(d=>analyze(d).filter(x=>kinds.includes(x.k)&&!fixed(x)||x.st==='pick'&&kinds.includes(x.k)));
   open('날짜 선택',`<p>${esc(nt(p))}</p>${sl.length?`<div>${sl.map(x=>{const o=openAt(p,x.d,x.s,x.e);return`<button class="li" data-set="${esc(x.id)}" data-p="${esc(id)}" data-d="${x.d}"><span class="num">${x.d}</span><span><b>${esc(x.t)}</b> ${hm(x.s)}<br><span class="dim">${o.k==='closed'||o.k==='part'?`<span style="color:var(--red)">${o.t}</span>`:o.k==='open'?'영업 중':'영업시간 모름'}, 지금은 ${esc(x.pl?x.pl.ko||x.pl.n:'비어 있음')}</span></span></button>`}).join('')}</div>`:''}<button data-newat="${esc(id)}">새 일정으로 추가</button>`)};
 const sheetPick=id=>{const it=item(id),A=analyze(it.d),i=A.findIndex(a=>a.id===id),x=A[i],from=x.prev,nxt=A.slice(i+1).find(a=>a.pl?.ll)?.pl,cs=x.k==='bar'?['bar']:x.s<660?['cafe','food']:['food'];
-  const L=allPlaces().filter(p=>cs.includes(p.c)&&p.f!=='학생식당').map(p=>({p,o:openAt(p,x.d,x.s,x.e),r:from&&p.ll?route(from,p):null,v:votes(p.id),n:nxt&&p.ll?route(p,nxt):null})).map(c=>({...c,z:c.p.ll?(c.r?.m||0)+(c.n?.m||0):999})).sort((a,b)=>(a.o.k==='closed')-(b.o.k==='closed')||b.v-a.v||a.z-b.z);
+  const L=allPlaces().filter(p=>cs.includes(p.c)&&p.f!=='학생식당').map(p=>({p,o:openAt(p,x.d,x.s,x.e),r:from&&p.ll?route(from,p):null,v:votes(p.id),n:nxt&&p.ll?route(p,nxt):null})).map(c=>({...c,z:c.p.ll?(c.r?.m||0)+(c.n?.m||0):999})).sort((a,b)=>(a.o.k==='closed')-(b.o.k==='closed')||b.v-a.v||(b.p.a===x.a)-(a.p.a===x.a)||a.z-b.z);
   open(`${x.d}일 ${esc(x.t)} 고르기`,`<p class="dim">${hm(x.s)}~${hm(x.e)}${from?`, ${esc(from.n)}에서 출발`:''}</p>${(row=>`<div>${L.slice(0,6).map(row).join('')}</div>${L.length>6?`<details class="a"><summary>${L.length-6}곳 더 보기</summary><div>${L.slice(6).map(row).join('')}</div></details>`:''}`)(c=>`<div class="pl">${im(c.p)}<div><h3>${esc(c.p.ko||c.p.n)}</h3>${pInfo(c.p,c.r?`${by(c.r)} ${c.r.m}분`:'')}${c.o.k==='open'||c.o.k==='?'?'':`<p class="warn">${c.o.t}</p>`}<button class="go" data-set="${esc(id)}" data-p="${esc(c.p.id)}">${c.p.id===x.p&&x.st!=='pick'?'정한 곳':'여기로'}</button></div><div class="ri">${heart(c.p.id)}${gic(G(c.p),`${c.p.ko||c.p.n} 구글 지도`)}</div></div>`)}`,x.d);sh.dataset.pick=id};
 
 /* ---------- 동작 ---------- */
