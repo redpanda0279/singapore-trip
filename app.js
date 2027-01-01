@@ -37,7 +37,7 @@ const connect=async()=>{const C=window.claude;syncUI();if(!C?.use)return;
 /* ---------- 데이터 읽기 ---------- */
 const base={};
 BASE.forEach(b=>{const [id,d,s,e,t,p,rt,st,n,k,a]=b;base[id]={id,d,s:mins(s),e:mins(e),t,p,st,n,k,a}});
-const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4',gbb2:'gbb'})[k]||k}));
+const RT=Object.entries(ROUTES).map(([k,r])=>({...r,to:({in:'hotel',tpback:'hotel',crab:'jumbo',home6:'hotel',home7:'hotel',out:'t4'})[k]||k}));
 /* 다른 사람이 저장했거나 코드로 받은 값은 형식을 맞춘 뒤에만 쓴다 */
 const num=(v,a,b,f)=>Number.isFinite(+v)&&+v>=a&&+v<=b?+v:f,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const cleanPlace=x=>({n:str(x.n,50)||'이름 없는 곳',c:CATS[x.c]?x.c:'see',a:AREAS[x.a]?x.a:'etc',d:str(x.d,300),q:str(x.q,80),url:str(x.url,600),...(Array.isArray(x.ll)&&num(x.ll[0],1.1,1.6)&&num(x.ll[1],103.5,104.2)?{ll:[+x.ll[0],+x.ll[1]]}:{})});
@@ -77,7 +77,7 @@ const img=(k,c='')=>PHOTO[k]?`<img class="${c}" src="${c==='th'||c==='im'?PHOTO[
 
 const real=p=>Object.hasOwn(REAL,p.id)?REAL[p.id]:[],thumb=p=>{const r=real(p)[0];return r&&!r[2]?r[0]:p.ph},isEx=p=>['food','cafe','bar'].includes(p.c)&&!!p.ph&&thumb(p)===p.ph&&!real(p).some(x=>x[0]===p.ph);
 const nm=p=>p.ko?`${esc(p.ko)} <small>${esc(p.n)}</small>`:esc(p.n),nt=p=>p.ko?`${p.ko} (${p.n})`:p.n;
-const rate=()=>num(loc.rate,500,3000,1150); /* S$1 = 1,150원 */
+const rate=()=>num(loc.rate,500,3000,1025); /* S$1 = 1,025원 (2026.12.31) */
 const man=v=>{const k=v>=5e4?Math.round(v/1e4)*10:Math.max(1,Math.round(v/1000)),m=Math.floor(k/10),c=k%10;return m?`${m}만${c?` ${c}천`:''}`:`${c}천`};
 const krw=s=>{const m=String(s||'').match(/S\$(\d+)(?:~(\d+))?/);if(!m)return'';const c=rate(),a=man(m[1]*c),b=m[2]?man(m[2]*c):'';return`약 ${a}${b&&b!==a?`~${b}`:''}\u00a0원`};
 const bits=a=>a.filter(Boolean).map(x=>`<span class="nb">${esc(x)}</span>`).join(' ');
@@ -176,12 +176,12 @@ const pInfo=(p,ex)=>`${p.f||ex?`<p class="dim">${bits([p.f!==p.ko&&p.f,ex||AREAS
 const plCard=p=>{const u=used(p.id);return`<article class="pl">${im(p)}<div><h3><button data-place="${esc(p.id)}">${esc(p.ko||p.n)}</button></h3>${pInfo(p)}${u.length?`<p class="in">${u.map(x=>`${x.d}일 ${hm(x.s)}`).join(', ')} 일정</p>`:''}</div><div class="ri">${heart(p.id)}${gic(G(p),`${p.ko||p.n} 구글 지도`)}</div></article>`};
 /* ---------- 쇼핑 목록: 담은 것은 이 기기에만 ---------- */
 const buyS=()=>{const B=loc.buy||{};return BUY.flatMap(g=>g.l).filter(x=>B[x[0]])};
-const buyT=()=>{const L=buyS(),t=L.reduce((a,x)=>a+x[2],0),z=L.filter(x=>!x[2]).length;return L.length?`<b>${sd(Math.round(t))}</b><span>약 ${man(t*rate())} 원, ${L.length}개${z?` (값 모름 ${z}개)`:''}</span>`:`<b>담은 것 없음</b><button data-act="buyex">20만 원 예시 담기</button>`};
+const buyT=()=>{const L=buyS(),t=L.reduce((a,x)=>a+x[2],0),z=L.filter(x=>!x[2]).length;return L.length?`<b>${sd(Math.round(t))}</b><span>약 ${man(t*rate())} 원, ${L.length}개${z?` (값 모름 ${z}개)`:''}</span>`:`<b>담은 것 없음</b><button data-act="buyex">14만 원 예시 담기</button>`};
 const seg=()=>`<div class="seg" role="group" aria-label="장소, 쇼핑"><button data-seg="" aria-pressed="${!F.s}">장소</button><button data-seg="1" aria-pressed="${!!F.s}">쇼핑 목록</button></div>`;
 const vBuy=()=>{const B=loc.buy||{};return`<h2 class="ttl">쇼핑</h2>${seg()}<div class="sum2" id="buyt" aria-live="polite">${buyT()}</div>
   ${BUY.map(g=>`<div class="blk"><h2>${g.t}</h2><p class="dim">${g.n}</p><div class="pn">${g.l.map(x=>`<label class="by"><input type="checkbox" data-buy="${x[0]}" ${B[x[0]]?'checked':''}><span><b>${x[1]}</b><span class="dim">${x[3]}</span></span><span class="pr">${x[2]?`<b>${sd(x[2])}</b><small>${man(x[2]*rate())} 원</small>`:'<small>매장 확인</small>'}</span></label>`).join('')}</div><button class="tx" data-stop="${g.s}">이 일정 순서 보기</button></div>`).join('')}
   <div class="blk"><h2>사지 말 것</h2><div class="pn"><ul class="nob">${NOBUY.map(x=>`<li><b>${x[0]}</b><span class="dim">${x[1]}</span></li>`).join('')}</ul></div></div>
-  <p class="dim" style="margin-top:18px">인스타 인기 게시물이랑 매장 사이트에서 고름. 값은 2027.1.1에 온라인에서 본 것. 매장마다 다를 수 있음</p>`};
+  <p class="dim" style="margin-top:18px">인스타 인기 게시물이랑 매장 사이트에서 고름. 값은 2027.1.2에 온라인에서 본 것. 공항 찰스 값은 시내 정가에서 세금 9%를 뺀 예상</p>`};
 const vPlaces=()=>{if(F.s)return vBuy();const L=plFiltered();return`<h2 class="ttl">장소</h2>${seg()}<div class="stack"><div class="row" style="flex-wrap:nowrap"><input id="pq" type="search" placeholder="음식, 가게, 지역" aria-label="장소 찾기" value="${esc(F.q)}"><button class="monly" data-act="mapon" style="flex:none">${$('#app').classList.contains('mapon')?'목록만':'지도'}</button></div>
   <div class="chips">${[['all','전체'],['fav','찜한 곳'],...Object.entries(CATS).filter(c=>c[0]!=='base')].map(c=>`<button data-fc="${c[0]}" aria-pressed="${F.c===c[0]}">${c[1]}</button>`).join('')}</div>
   </div>
@@ -249,7 +249,7 @@ const tel=p=>p?.tel?`<a class="b" href="tel:${esc(p.tel.replace(/\s/g,''))}">전
 const close=()=>{hist=[];cur=null;if(sh.open)sh.close()};
 const kv=a=>`<dl class="kv">${a.filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>`;
 const sheetStop=id=>{const it=item(id);if(!it)return;const x=analyze(it.d).find(a=>a.id===id),p=x.pl,o=p?openAt(p,x.d,x.s,x.e):{};
-  open(esc(x.t),`${pic(p)}<div class="row"><b>${x.d}일 ${hm(x.s)}~${hm(x.e)}</b><span class="dim">${dur(x.e-x.s)}</span>${x.st==='pick'?'':chip(x)}</div>${x.w.map(t=>`<p class="warn">${esc(t)}</p>`).join('')}${x.n?`<p>${esc(x.n)}</p>`:''}${STEPS[x.id]?`<div><h3>순서</h3>${stepL(x)}</div>`:''}${BUY.some(g=>g.s===x.id)?'<button data-seg="1">쇼핑 목록</button>':''}
+  open(esc(x.t),`${pic(p)}<div class="row"><b>${x.d}일 ${hm(x.s)}~${hm(x.e)}</b><span class="dim">${dur(x.e-x.s)}</span>${x.st==='pick'?'':chip(x)}</div>${x.w.map(t=>`<p class="warn">${esc(t)}</p>`).join('')}${x.n?`<p>${esc(x.n)}</p>`:''}${STEPS[x.id]?`<div><h3>순서</h3>${stepL(x)}</div>`:''}${BUY.some(g=>g.s===x.id)||x.id==='s605'||x.id==='s612'?'<button data-seg="1">쇼핑 목록</button>':''}
    ${p?`<div class="stack">${(p.ko||p.n)===x.t||p.n===x.t?'':`<h3>${nm(p)}</h3>`}<p>${esc(p.d||'')}</p>${p.tip?`<p class="dim">${esc(p.tip)}</p>`:''}${kv([['영업',o.ht?`${o.ht}<br><span class="dim">${o.t}</span>`:o.k==='closed'?o.t:''],['평점',p.r],['1인',bits([p.pr,krw(p.pr)])]])}</div>${order(p)}`:''}
    ${x.st==='pick'||['food','bar'].includes(x.k)&&!fixed(x)?`<button class="${x.st==='pick'?'pri':''}" data-pick="${esc(id)}">${x.st==='pick'?'식당 고르기':'다른 식당'}</button>`:''}
    ${x.r?`<div><h3>${esc(x.prev.ko||x.prev.n)}에서 가는 길</h3><p class="dim" style="margin-bottom:6px">${by(x.r)} ${x.r.m}분${x.r.c?`, S$${x.r.c.toFixed(1)}`:''}, ${hm(dep(x))} 출발${early(x)>9?`, ${early(x)}분 여유`:''}</p>${legs(x.r)}</div>`:''}
@@ -302,7 +302,7 @@ const go=(v,d,keep,pop)=>{const w=$('#view'),from=V;$('#toast').classList.remove
 addEventListener('popstate',()=>{if(location.hash.startsWith('#s='))return;const h=location.hash.slice(1),d=/^day([4-7])$/.exec(h);if(sh.open)close();go(d?'plan':TABS.some(t=>t[0]===h)?h:'now',d?.[1],1,1)});
 const vote=k=>{const p={...(S.votes[me]?.p||{})};p[k]?delete p[k]:p[k]=1;S.votes[me]={p,u:Date.now()};push('votes',me);save();render();
   if(sh.open){const b=[...sh.querySelectorAll('[data-vote]')].find(b=>b.dataset.vote===k);if(b){b.outerHTML=heart(k,b.classList.contains('t'))}}};
-const ACT={close,buyex:()=>{loc.buy=Object.fromEntries(BUYEX.map(k=>[k,1]));save();render();toast('5개 담음')},offline,take:()=>{const n=merge(inbox);inbox=null;close();render();toast(`${n}개 반영됨`)},sharelink:async()=>{if(!COLLS.some(c=>Object.keys(S[c]).length))return toast('고친 내용 없음');let u;try{u=await linkOut()}catch{return toast('이 브라우저에서는 안 됨. 크롬으로 열기')}if(navigator.share)try{return await navigator.share({title:'싱가포르 연수',url:u})}catch(e){if(e?.name==='AbortError')return}copy(u,'링크 복사됨')},back:()=>{const h=hist.pop();if(!h)return close();cur=[h[0],h[1]];h[0](...h[1]);sh.scrollTop=h[2]},votefood:()=>{F={q:'',c:'food'};F.s='';go('places')},undo:()=>{undo?.();$('#toast').classList.remove('on')},add:()=>sheetEdit(null,{}),copyday:()=>copy(dayTxt(D)),copyall:()=>copy([4,5,6,7].map(dayTxt).join('\n\n')),
+const ACT={close,buyex:()=>{loc.buy=Object.fromEntries(BUYEX.map(k=>[k,1]));save();render();toast(BUYEX.length+'개 담음')},offline,take:()=>{const n=merge(inbox);inbox=null;close();render();toast(`${n}개 반영됨`)},sharelink:async()=>{if(!COLLS.some(c=>Object.keys(S[c]).length))return toast('고친 내용 없음');let u;try{u=await linkOut()}catch{return toast('이 브라우저에서는 안 됨. 크롬으로 열기')}if(navigator.share)try{return await navigator.share({title:'싱가포르 연수',url:u})}catch(e){if(e?.name==='AbortError')return}copy(u,'링크 복사됨')},back:()=>{const h=hist.pop();if(!h)return close();cur=[h[0],h[1]];h[0](...h[1]);sh.scrollTop=h[2]},votefood:()=>{F={q:'',c:'food'};F.s='';go('places')},undo:()=>{undo?.();$('#toast').classList.remove('on')},add:()=>sheetEdit(null,{}),copyday:()=>copy(dayTxt(D)),copyall:()=>copy([4,5,6,7].map(dayTxt).join('\n\n')),
   cands:b=>{cand=!cand;b.setAttribute('aria-pressed',cand);b.classList.toggle('dark',cand);drawMap()},msize:b=>{const w=$('#mapw'),g=w.style.getPropertyValue('--mh')==='66vh';w.style.setProperty('--mh',g?'34vh':'66vh');b.textContent=g?'지도 크게':'지도 작게';setTimeout(()=>drawMap(true),60)},
   mapon:()=>{$('#app').classList.toggle('mapon');render();setTimeout(()=>drawMap(true),60)},
   copyvote:()=>{const L=allPlaces().filter(p=>votes(p.id)).sort((a,b)=>votes(b.id)-votes(a.id));if(!L.length)return toast('찜한 곳 없음');copy('가고 싶은 곳\n'+L.map(p=>`- ${p.n} (${p.f||CATS[p.c]}, ${AREAS[p.a]}) ${votes(p.id)}표 ${G(p)}`).join('\n'))},
