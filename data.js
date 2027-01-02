@@ -195,14 +195,24 @@ s707:[[0,'세금 환급 기계','S$100 넘게 산 사람만. 짐 부치기 전�
 
 /* 쇼핑 목록. 사는 곳별로. 물건: id, 이름, S$ 값(모르면 0), 메모, 가게 */
 const BUY=[
-{t:'5일 저녁, 부기스',n:'호텔에서 걸어서 7분',s:'s510',l:[
-['kaya','야쿤 카야잼',7.5,'호텔 옆 야쿤에서. 유리병이라 부치는 짐에','yakun'],
-['kills','킬리니 카야잼 스틱',0,'짜 먹는 스틱. 안 깨지고 나눠 주기 좋음','csf'],
-['laksa','칠리크랩, 락사 라면',3.5,'고기 안 든 것만','csf'],
-['songs','송파 바쿠테 양념',0,'뒷면 성분에 고기 있으면 빼기','csf'],
-['ahhuat','아후앗 화이트커피',0,'싱가포르 믹스커피','csf'],
-['balm','타이거밤',0,'목, 어깨용이 선물로 인기. 가디언',''],
-['choco','초콜릿, 과자',15,'S$15쯤 잡기','csf']]},
+{t:'5일 저녁, 마트',n:'CS 프레시 부기스 정션 지하 1층, 22시까지. 값은 온라인몰 기준이라 매장이랑 조금 다를 수 있음',s:'s510',l:[
+['kills','킬리니 카야잼 스틱',5,'5개 들어 있음. 안 깨지고 나눠 주기 좋음','csf','https://coldstorage.com.sg/product/killiney-singapore-kaya-sachet-box-90g','Killiney Singapore Kaya Sachets 5 x 18g'],
+['kayaj','킬리니 카야잼 병',6.3,'240g. 2개 S$11. 부치는 짐에','csf','https://coldstorage.com.sg/product/killiney-singapore-kaya-coconut-jam-240g','Killiney Singapore Kaya Coconut Jam 240g'],
+['laksa','락사 라면 4개입',9.95,'프리마 테이스트. 코코넛 국물','csf','https://coldstorage.com.sg/product/prima-taste-laksa-la-mian-4s-x-144g','Prima Taste Laksa La Mian 4 x 144g'],
+['crabn','칠리크랩 라면 4개입',9.95,'프리마 테이스트. 비벼 먹는 면','csf','https://coldstorage.com.sg/product/prima-taste-chili-crab-lamian-4s-160g','Prima Taste Chilli Crab La Mian 4 x 160g'],
+['songs','송파 바쿠테 양념',2.65,'국물 티백. 뒷면 성분에 고기 있으면 빼기','csf','https://coldstorage.com.sg/product/song-fa-bak-kut-the-30g','Song Fa Bak Kut Teh Spice Mix 30g'],
+['ahhuat','아후앗 화이트커피',9.3,'믹스커피 15개. 2개 사면 S$10.95','csf','https://coldstorage.com.sg/product/ah-huat-white-coffee-gold-medal-15s-x-38g','Ah Huat Gold Medal White Coffee 15 x 38g'],
+['irvf','어빈스 생선껍질 과자',9.95,'솔티드에그 맛 95g','csf','https://coldstorage.com.sg/product/irvins-salted-egg-fish-skin-95g','Irvins Salted Egg Fish Skin 95g'],
+['gold','골든덕 칠리크랩 김튀김',8,'92g','csf','https://coldstorage.com.sg/product/the-golden-duck-chilli-crab-seaweed-tempura-102g','The Golden Duck Chilli Crab Seaweed Tempura'],
+['tao','타오케노이 김말이 과자',2.75,'낱개 6개. 나눠 주기 좋음','csf','https://coldstorage.com.sg/product/tao-kae-noi-big-roll-grilled-seaweed---original-6s-x-36g','Tao Kae Noi Big Roll Original Seaweed'],
+['juli','줄리스 땅콩버터 샌드',2.35,'135g','csf','https://coldstorage.com.sg/product/julies-peanut-butter-sandwich-135g','Julie’s Peanut Butter Sandwich 135g'],
+['vanh','반호튼 아몬드 초콜릿',3.35,'80g 봉지','csf','https://coldstorage.com.sg/product/van-houten-almond-pouch-80g','Van Houten Almond Chocolate 80g'],
+['timt','팀탐 다크 초콜릿',5.65,'200g','csf','https://coldstorage.com.sg/product/arnott-s-tim-tam-d-choc-200g','Arnott’s Tim Tam Dark Chocolate 200g'],
+['koka','코카 락사 컵쌀국수',1.65,'호텔에서 야식으로','csf','https://coldstorage.com.sg/product/koka-bowl-rice-noodle-laksa-75g','Koka Laksa Rice Noodles Bowl'],
+['chry','국화차 380ml',1.7,'병 보증금 S$0.10 포함','csf','https://coldstorage.com.sg/product/yeo-s-chrysanthemum-tea-bot-380ml','Yeo’s Chrysanthemum Tea Bottle 380ml']]},
+{t:'5일, 마트 말고',n:'야쿤은 호텔 옆, 가디언 약국은 마트랑 같은 층',s:'s510',l:[
+['kaya','야쿤 카야잼',7.5,'야쿤 매장에서. 유리병이라 부치는 짐에','yakun'],
+['balm','타이거밤 목, 어깨용',9.6,'가디언. 50g. 할인하면 S$7.65','','https://www.guardian.com.sg/brands/tiger-balm-0249.html','Tiger Balm Neck & Shoulder Rub 50g']]},
 {t:'7일 밤, 공항 T4 면세',n:'22:20쯤부터. 세금 빠진 값. 찰스는 6일에 마리나에서 미리 골라두기. 기내 짐은 합쳐서 10kg',s:'s707',l:[
 ['levyl','찰스 레비 나일론 숄더백',69.6,'시내 S$75.9. 가로 31cm, 346g. 검정에 은색 고리. 크로스도 됨','ck','https://www.charleskeith.com/sg/CK2-20151614_NOIR.html'],
 ['levym','찰스 레비 나일론 미니',60.5,'시내 S$65.9. 가로 22cm. 블랙, 오트, 핑크, 브라운','ck','https://www.charleskeith.com/sg/CK2-20151613_NOIR.html'],
@@ -214,5 +224,5 @@ const BUY=[
 ['bspin','벵가완솔로 파인애플 타르트',28,'330g. 잘 부서짐. 손에 들고 타기',''],
 ['irv','어빈스 솔티드에그 과자',0,'연어 껍질, 감자칩. 자정 전에','']]}];
 /* 담기 예시 */
-const BUYEX=['levyl','twgj','bacha','choco'];
+const BUYEX=['levyl','twgj','bacha','kills','laksa','tao','juli','vanh','koka','chry'];
 const NOBUY=[['육포 (비첸향)','한국 반입 금지. 신고 안 하면 과태료 최대 1,000만 원'],['망고, 두리안 같은 생과일','반입 금지. 두리안은 지하철도 안 됨'],['고기 든 라면, 소스, 육수 블록','뒷면에 beef, pork, chicken 있으면 빼기'],['시내에서 바샤, TWG, 찰스','공항 면세가 조금 쌈. 꼭 갖고 싶은 모델이면 시내에서']];
